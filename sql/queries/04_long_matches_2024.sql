@@ -6,3 +6,8 @@
 -- Порядок: started_at по возрастанию
 -- Строк:   78
 
+SELECT match_id, started_at, duration_sec, winner
+FROM matches
+WHERE EXTRACT(YEAR FROM started_at) = 2024
+    AND duration_sec > 3600
+ORDER BY started_at;

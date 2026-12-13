@@ -6,3 +6,24 @@
 -- Порядок: followers по убыванию, при равенстве streamer по возрастанию
 -- Строк:   16
 
+WITH avg_followers AS (
+    SELECT
+        p.platform_id,
+        p.name AS platform,
+        AVG(s.followers) AS platform_avg
+    FROM platforms p
+        JOIN streamers s ON s.platform_id = p.platform_id
+    GROUP BY p.platform_id, p.name
+)
+SELECT
+    s.nickname AS streamer,
+    af.platform,
+    s.followers,
+    ROUND(af.platform_avg, 2) AS platform_avg,
+    t.tag AS team
+FROM streamers s
+    JOIN avg_followers af ON af.platform_id = s.platform_id
+    LEFT JOIN team_members tm ON tm.player_id = s.player_id AND tm.left_at IS NULL
+    LEFT JOIN teams t ON t.team_id = tm.team_id
+WHERE s.followers > af.platform_avg
+ORDER BY s.followers DESC, streamer ASC;
